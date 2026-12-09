@@ -1,0 +1,6 @@
+# Тестовый режим: пакеты называются заглавными латинскими буквами
+package,A
+repo,examples/test_repo.txt
+test_mode,true
+output,test_graph.png
+max_depth,2

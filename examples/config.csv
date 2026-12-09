@@ -1,0 +1,6 @@
+# Имя пакета, репозиторий и параметры анализа
+package,requests
+repo,https://pypi.org/pypi/
+test_mode,false
+output,graph.png
+max_depth,3
