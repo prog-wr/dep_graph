@@ -4,26 +4,31 @@ import argparse
 import sys
 
 from config import ConfigError, load_config
-
-
-def format_value(value):
-    """Преобразовать значение параметра в текст."""
-    return str(value).lower() if isinstance(value, bool) else str(value)
+from repository import RepositoryError, get_dependencies
 
 
 def main(argv=None):
-    """Загрузить конфигурацию и вывести параметры в формате ключ-значение."""
+    """Загрузить конфигурацию и вывести прямые зависимости пакета."""
     parser = argparse.ArgumentParser(description="Граф зависимостей пакета")
     parser.add_argument("config", nargs="?", default="config.csv",
                         help="конфигурационный CSV-файл")
     args = parser.parse_args(argv)
     try:
         config = load_config(args.config)
+        if config["test_mode"]:
+            raise RepositoryError("тестовый режим появится на этапе 3")
+        dependencies = get_dependencies(config["package"], config["repo"])
     except ConfigError as error:
         print(f"Ошибка конфигурации: {error}", file=sys.stderr)
         return 1
-    for key, value in config.items():
-        print(f"{key} = {format_value(value)}")
+    except RepositoryError as error:
+        print(f"Ошибка репозитория: {error}", file=sys.stderr)
+        return 1
+    print(f"Прямые зависимости пакета {config['package']}:")
+    for name in dependencies:
+        print(f"  {name}")
+    if not dependencies:
+        print("  (нет зависимостей)")
     return 0
 
 
