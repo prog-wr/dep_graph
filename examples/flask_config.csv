@@ -1,0 +1,5 @@
+package,flask
+repo,https://pypi.org/pypi/
+test_mode,false
+output,flask.png
+max_depth,10
