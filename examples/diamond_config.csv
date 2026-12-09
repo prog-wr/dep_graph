@@ -1,0 +1,5 @@
+package,A
+repo,examples/repo_diamond.txt
+test_mode,true
+output,diamond.png
+max_depth,1

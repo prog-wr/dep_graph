@@ -2,6 +2,8 @@
 
 import json
 import re
+from functools import partial
+from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urljoin
 from urllib.request import urlopen
@@ -11,6 +13,7 @@ NOT_FOUND = 404
 NAME_RE = re.compile(r"\s*([A-Za-z0-9][A-Za-z0-9._-]*)")
 EXTRA_RE = re.compile(r"\bextra\s*==")
 SEPARATORS = re.compile(r"[-_.]+")
+TEST_NAME_RE = re.compile(r"[A-Z]+")
 
 
 class RepositoryError(Exception):
@@ -60,3 +63,51 @@ def get_dependencies(package, repo):
     names.discard(None)
     names.discard(normalize(package))
     return sorted(names)
+
+
+def parse_test_line(line, number):
+    """Разобрать строку тестового репозитория вида 'A: B C'."""
+    name, colon, rest = line.partition(":")
+    name, dependencies = name.strip(), rest.split()
+    names = [name] + dependencies
+    if not colon or not all(TEST_NAME_RE.fullmatch(item) for item in names):
+        raise RepositoryError(
+            f"строка {number}: нужен вид 'A: B C' с заглавными буквами")
+    return name, sorted(set(dependencies))
+
+
+def load_test_repo(path):
+    """Загрузить граф тестового репозитория из текстового файла."""
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as error:
+        raise RepositoryError(
+            f"не удалось прочитать '{path}': {error}") from None
+    repo = {}
+    for number, line in enumerate(text.splitlines(), start=1):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        name, dependencies = parse_test_line(line, number)
+        if name in repo:
+            raise RepositoryError(f"строка {number}: '{name}' описан дважды")
+        repo[name] = dependencies
+    for name, dependencies in repo.items():
+        for item in dependencies:
+            if item not in repo:
+                raise RepositoryError(
+                    f"'{name}' зависит от неописанного '{item}'")
+    return repo
+
+
+def lookup_dependencies(package, repo):
+    """Вернуть зависимости пакета из тестового репозитория."""
+    if package not in repo:
+        raise RepositoryError(f"пакет '{package}' не описан в репозитории")
+    return repo[package]
+
+
+def make_source(config):
+    """Вернуть функцию получения зависимостей для режима из конфигурации."""
+    if config["test_mode"]:
+        return partial(lookup_dependencies, repo=load_test_repo(config["repo"]))
+    return partial(get_dependencies, repo=config["repo"])

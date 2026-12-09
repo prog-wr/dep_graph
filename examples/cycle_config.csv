@@ -1,0 +1,5 @@
+package,A
+repo,examples/repo_cycle.txt
+test_mode,true
+output,cycle.png
+max_depth,10
