@@ -12,3 +12,9 @@ order:
 
 compare:
 	python src/compare.py examples/config.csv
+
+d2:
+	python src/main.py examples/config.csv --d2
+
+visualize:
+	python src/main.py examples/config.csv --visualize

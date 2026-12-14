@@ -11,7 +11,7 @@ from urllib.error import HTTPError, URLError
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from repository import (  # noqa: E402
+from repository import (
     RepositoryError, get_dependencies, normalize, parse_requirement)
 
 REQUIRES = [

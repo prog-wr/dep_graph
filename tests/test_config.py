@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from config import ConfigError, load_config  # noqa: E402
+from config import ConfigError, load_config
 
 GOOD = (
     "package,requests\nrepo,https://pypi.org/pypi/\n"

@@ -9,8 +9,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from main import main  # noqa: E402
-from order import format_order, load_order  # noqa: E402
+from main import main
+from order import format_order, load_order
 
 
 def run_main(*args):

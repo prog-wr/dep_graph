@@ -11,9 +11,9 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from config import load_config  # noqa: E402
-from graph import build_graph, format_graph  # noqa: E402
-from repository import (  # noqa: E402
+from config import load_config
+from graph import build_graph, format_graph
+from repository import (
     RepositoryError, load_test_repo, lookup_dependencies, make_source)
 
 CHAIN = {"A": ["B"], "B": ["C"], "C": ["D"], "D": []}

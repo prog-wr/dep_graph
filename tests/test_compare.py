@@ -9,8 +9,8 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from compare import compare, format_report, main, pip_order  # noqa: E402
-from repository import RepositoryError  # noqa: E402
+from compare import compare, format_report, main, pip_order
+from repository import RepositoryError
 
 
 def fake_run(text):

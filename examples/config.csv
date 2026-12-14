@@ -2,5 +2,5 @@
 package,requests
 repo,https://pypi.org/pypi/
 test_mode,false
-output,graph.png
+output,requests.png
 max_depth,10

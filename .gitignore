@@ -5,4 +5,4 @@ __pycache__/
 .vscode/
 .DS_Store
 *.png
-*.d2
+/*.d2
