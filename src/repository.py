@@ -1,5 +1,3 @@
-"""Получение прямых зависимостей пакета из репозитория PyPI."""
-
 import json
 import re
 from functools import partial
@@ -17,16 +15,14 @@ TEST_NAME_RE = re.compile(r"[A-Z]+")
 
 
 class RepositoryError(Exception):
-    """Ошибка получения данных из репозитория."""
+    pass
 
 
 def normalize(name):
-    """Привести имя пакета к каноничному виду PEP 503."""
     return SEPARATORS.sub("-", name).lower()
 
 
 def parse_requirement(line):
-    """Вернуть имя пакета из строки зависимости или None для extra."""
     requirement, _, marker = line.partition(";")
     if EXTRA_RE.search(marker):
         return None
@@ -37,7 +33,6 @@ def parse_requirement(line):
 
 
 def fetch_json(url):
-    """Скачать и разобрать JSON-документ по адресу url."""
     try:
         with urlopen(url, timeout=TIMEOUT) as response:
             return json.loads(response.read().decode("utf-8"))
@@ -52,7 +47,6 @@ def fetch_json(url):
 
 
 def get_dependencies(package, repo):
-    """Вернуть отсортированный список прямых зависимостей пакета."""
     url = urljoin(repo.rstrip("/") + "/", quote(package) + "/json")
     data = fetch_json(url)
     info = data.get("info") if isinstance(data, dict) else None
@@ -66,7 +60,6 @@ def get_dependencies(package, repo):
 
 
 def parse_test_line(line, number):
-    """Разобрать строку тестового репозитория вида 'A: B C'."""
     name, colon, rest = line.partition(":")
     name, dependencies = name.strip(), rest.split()
     names = [name] + dependencies
@@ -77,7 +70,6 @@ def parse_test_line(line, number):
 
 
 def load_test_repo(path):
-    """Загрузить граф тестового репозитория из текстового файла."""
     try:
         text = Path(path).read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as error:
@@ -100,14 +92,12 @@ def load_test_repo(path):
 
 
 def lookup_dependencies(package, repo):
-    """Вернуть зависимости пакета из тестового репозитория."""
     if package not in repo:
         raise RepositoryError(f"пакет '{package}' не описан в репозитории")
     return repo[package]
 
 
 def make_source(config):
-    """Вернуть функцию получения зависимостей для режима из конфигурации."""
     if config["test_mode"]:
         return partial(lookup_dependencies, repo=load_test_repo(config["repo"]))
     return partial(get_dependencies, repo=config["repo"])

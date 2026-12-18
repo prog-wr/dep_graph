@@ -1,5 +1,3 @@
-"""Тесты получения зависимостей."""
-
 import io
 import json
 import sys
@@ -22,15 +20,12 @@ REQUIRES = [
 
 
 def response(data):
-    """Создать имитацию ответа репозитория."""
     return io.BytesIO(json.dumps(data).encode("utf-8"))
 
 
 class ParseTest(unittest.TestCase):
-    """Проверка разбора строк зависимостей."""
 
     def test_names(self):
-        """Имя выделяется из любой формы записи."""
         cases = {
             "idna<4,>=2.5": "idna", "Urllib3 (<3,>=1.26)": "urllib3",
             "charset_normalizer": "charset-normalizer",
@@ -42,25 +37,20 @@ class ParseTest(unittest.TestCase):
                 self.assertEqual(parse_requirement(line), name)
 
     def test_extra_skipped(self):
-        """Необязательные зависимости (extra) пропускаются."""
         self.assertIsNone(parse_requirement('a>=1; extra == "socks"'))
 
     def test_bad_line(self):
-        """Неразбираемая строка вызывает ошибку."""
         with self.assertRaises(RepositoryError):
             parse_requirement("<<<")
 
     def test_normalize(self):
-        """Имена приводятся к каноничному виду."""
         self.assertEqual(normalize("Foo_Bar.baz"), "foo-bar-baz")
 
 
 class DependenciesTest(unittest.TestCase):
-    """Проверка запроса к репозиторию."""
 
     @mock.patch("repository.urlopen")
     def test_dependencies(self, urlopen):
-        """Возвращаются прямые зависимости без extra."""
         urlopen.return_value = response({"info": {"requires_dist": REQUIRES}})
         names = get_dependencies("requests", "https://pypi.org/pypi/")
         self.assertEqual(names, ["charset-normalizer", "colorama", "idna",
@@ -70,13 +60,11 @@ class DependenciesTest(unittest.TestCase):
 
     @mock.patch("repository.urlopen")
     def test_no_dependencies(self, urlopen):
-        """Пакет без зависимостей даёт пустой список."""
         urlopen.return_value = response({"info": {"requires_dist": None}})
         self.assertEqual(get_dependencies("a", "https://x.org/pypi"), [])
 
     @mock.patch("repository.urlopen")
     def test_errors(self, urlopen):
-        """Сетевые ошибки и неверные ответы превращаются в RepositoryError."""
         failures = [
             HTTPError("u", 404, "Not Found", {}, None),
             HTTPError("u", 500, "Error", {}, None),

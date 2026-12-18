@@ -1,5 +1,3 @@
-"""Визуализатор графа зависимостей: точка входа."""
-
 import argparse
 import sys
 
@@ -11,7 +9,6 @@ from repository import RepositoryError, make_source
 
 
 def parse_args(argv):
-    """Разобрать аргументы командной строки."""
     parser = argparse.ArgumentParser(description="Граф зависимостей пакета")
     parser.add_argument("config", nargs="?", default="config.csv",
                         help="конфигурационный CSV-файл")
@@ -26,7 +23,6 @@ def parse_args(argv):
 
 
 def show(args, config, graph):
-    """Вывести результат в выбранном режиме."""
     root = config["package"]
     if args.order:
         order, cycles = load_order(root, graph.edges)
@@ -40,7 +36,6 @@ def show(args, config, graph):
 
 
 def main(argv=None):
-    """Загрузить конфигурацию, построить граф и вывести результат."""
     args = parse_args(argv)
     try:
         config = load_config(args.config)

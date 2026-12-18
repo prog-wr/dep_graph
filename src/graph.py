@@ -1,16 +1,9 @@
-"""Построение графа зависимостей алгоритмом BFS (без рекурсии)."""
-
 from collections import deque, namedtuple
 
 Graph = namedtuple("Graph", "edges depths truncated")
 
 
 def build_graph(root, get_dependencies, max_depth):
-    """Построить граф зависимостей пакета root до глубины max_depth.
-
-    Пакеты на глубине max_depth не раскрываются. Повторно встреченные
-    пакеты (в том числе в циклах) обрабатываются один раз.
-    """
     depths = {root: 0}
     edges = {}
     truncated = set()
@@ -30,7 +23,6 @@ def build_graph(root, get_dependencies, max_depth):
 
 
 def format_graph(root, max_depth, graph):
-    """Представить граф в виде текста: по строке на пакет в порядке BFS."""
     lines = [f"Граф зависимостей пакета {root} (глубина до {max_depth}):"]
     for package, dependencies in graph.edges.items():
         depth = graph.depths[package]

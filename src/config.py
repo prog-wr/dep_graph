@@ -1,5 +1,3 @@
-"""Загрузка и проверка конфигурации в формате CSV."""
-
 import csv
 import re
 from pathlib import Path
@@ -17,11 +15,10 @@ OUTPUT_RE = re.compile(r"[\w.-]+\.png", re.IGNORECASE)
 
 
 class ConfigError(Exception):
-    """Ошибка в конфигурационном файле."""
+    pass
 
 
 def read_rows(path):
-    """Прочитать пары ключ-значение из CSV-файла."""
     try:
         with open(path, encoding="utf-8", newline="") as file:
             rows = list(csv.reader(file))
@@ -43,14 +40,12 @@ def read_rows(path):
 
 
 def parse_bool(value):
-    """Разобрать режим тестирования: true или false."""
     if value.lower() not in BOOLEANS:
         raise ConfigError(f"test_mode: '{value}' не true и не false")
     return BOOLEANS[value.lower()]
 
 
 def parse_depth(value):
-    """Разобрать максимальную глубину анализа."""
     try:
         depth = int(value)
     except ValueError:
@@ -63,7 +58,6 @@ def parse_depth(value):
 
 
 def parse_package(value, test_mode):
-    """Проверить имя пакета (в тестовом режиме — заглавные буквы)."""
     pattern = TEST_PACKAGE_RE if test_mode else PACKAGE_RE
     if not pattern.fullmatch(value):
         kind = "заглавные латинские буквы" if test_mode else "имя пакета pip"
@@ -72,7 +66,6 @@ def parse_package(value, test_mode):
 
 
 def parse_repo(value, test_mode):
-    """Проверить URL репозитория или путь к файлу тестового репозитория."""
     if test_mode:
         if not Path(value).is_file():
             raise ConfigError(f"repo: файл '{value}' не найден")
@@ -84,14 +77,12 @@ def parse_repo(value, test_mode):
 
 
 def parse_output(value):
-    """Проверить имя файла с изображением графа."""
     if not OUTPUT_RE.fullmatch(value):
         raise ConfigError(f"output: '{value}' не имя файла с расширением .png")
     return value
 
 
 def load_config(path):
-    """Загрузить конфигурацию и вернуть словарь проверенных параметров."""
     raw = read_rows(path)
     missing = [key for key in KEYS if not raw.get(key)]
     if missing:

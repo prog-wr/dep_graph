@@ -1,5 +1,3 @@
-"""Диаграмма графа зависимостей на языке D2 и отрисовка в PNG."""
-
 import shutil
 import subprocess
 from pathlib import Path
@@ -10,16 +8,14 @@ HINT = "установите d2: brew install d2 или https://d2lang.com/tour/
 
 
 class RenderError(Exception):
-    """Ошибка построения или отрисовки диаграммы."""
+    pass
 
 
 def quote(name):
-    """Заключить имя пакета в кавычки (точка в D2 разделяет вложенность)."""
     return f'"{name}"'
 
 
 def node_line(package, root, graph):
-    """Сформировать строку объявления вершины с оформлением."""
     styles = []
     if package == root:
         styles.append(ROOT_STYLE)
@@ -31,7 +27,6 @@ def node_line(package, root, graph):
 
 
 def to_d2(root, graph):
-    """Сформировать текст диаграммы на языке D2."""
     lines = ["direction: right", ""]
     lines += [node_line(package, root, graph) for package in graph.edges]
     lines.append("")
@@ -41,12 +36,10 @@ def to_d2(root, graph):
 
 
 def d2_path(output):
-    """Вернуть путь к файлу D2 рядом с изображением."""
     return Path(output).with_suffix(".d2")
 
 
 def render_png(source, output):
-    """Отрисовать файл D2 в PNG с помощью программы d2."""
     executable = shutil.which("d2")
     if executable is None:
         raise RenderError(f"программа d2 не найдена, {HINT}")
@@ -58,7 +51,6 @@ def render_png(source, output):
 
 
 def save_diagram(root, graph, output, render):
-    """Сохранить диаграмму D2, при необходимости PNG, и вернуть её текст."""
     text = to_d2(root, graph)
     try:
         d2_path(output).write_text(text, encoding="utf-8")

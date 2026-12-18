@@ -1,16 +1,8 @@
-"""Порядок загрузки зависимостей: сначала зависимости, затем пакет."""
-
 IN_PROGRESS = 1
 DONE = 2
 
 
 def load_order(root, edges):
-    """Вернуть порядок загрузки и список пропущенных циклических связей.
-
-    Используется обход в глубину с явным стеком (без рекурсии). Пакет
-    попадает в результат после всех своих зависимостей. Связь, замыкающая
-    цикл, пропускается и возвращается во втором значении.
-    """
     order, cycles = [], []
     state = {root: IN_PROGRESS}
     stack = [(root, iter(edges.get(root, [])))]
@@ -30,7 +22,6 @@ def load_order(root, edges):
 
 
 def format_order(root, order, cycles):
-    """Представить порядок загрузки в виде нумерованного списка."""
     lines = [f"Порядок загрузки пакета {root}:"]
     for number, package in enumerate(order, start=1):
         lines.append(f"  {number}. {package}")

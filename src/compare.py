@@ -1,5 +1,3 @@
-"""Сравнение порядка загрузки с реальным pip (только для проверки)."""
-
 import argparse
 import subprocess
 import sys
@@ -14,7 +12,6 @@ MARKER = "Installing collected packages:"
 
 
 def pip_order(package):
-    """Установить пакет во временную папку и вернуть порядок установки pip."""
     with tempfile.TemporaryDirectory() as folder:
         command = [sys.executable, "-m", "pip", "install", "--target", folder,
                    "--ignore-installed", package]
@@ -27,7 +24,6 @@ def pip_order(package):
 
 
 def violations(order, edges):
-    """Найти связи, нарушающие порядок: зависимость стоит позже пакета."""
     position = {name: index for index, name in enumerate(order)}
     return [(package, dependency)
             for package, dependencies in edges.items()
@@ -37,7 +33,6 @@ def violations(order, edges):
 
 
 def compare(ours, theirs, edges):
-    """Сравнить два порядка загрузки и вернуть различия."""
     return {
         "only_ours": [name for name in ours if name not in theirs],
         "only_pip": [name for name in theirs if name not in ours],
@@ -47,7 +42,6 @@ def compare(ours, theirs, edges):
 
 
 def format_report(ours, theirs, result):
-    """Сформировать текстовый отчёт сравнения."""
     ok = "да" if not result["violations"] else "нет"
     return "\n".join([
         "Наш порядок: " + ", ".join(ours),
@@ -61,7 +55,6 @@ def format_report(ours, theirs, result):
 
 
 def main(argv=None):
-    """Сравнить порядок загрузки пакета из конфигурации с pip."""
     parser = argparse.ArgumentParser(description="Сравнение с pip")
     parser.add_argument("config", help="конфигурационный CSV-файл")
     args = parser.parse_args(argv)

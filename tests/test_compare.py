@@ -1,5 +1,3 @@
-"""Тесты сравнения с pip."""
-
 import sys
 import unittest
 from pathlib import Path
@@ -14,29 +12,24 @@ from repository import RepositoryError
 
 
 def fake_run(text):
-    """Создать имитацию результата запуска pip."""
     return SimpleNamespace(stdout=text, stderr="")
 
 
 class CompareTest(unittest.TestCase):
-    """Проверка разбора вывода pip и сравнения порядков."""
 
     @mock.patch("compare.subprocess.run")
     def test_pip_order(self, run):
-        """Порядок установки берётся из строки pip."""
         run.return_value = fake_run(
             "x\nInstalling collected packages: b, A_pkg, c\nDone\n")
         self.assertEqual(pip_order("c"), ["b", "a-pkg", "c"])
 
     @mock.patch("compare.subprocess.run")
     def test_no_marker(self, run):
-        """Без строки об установке возникает ошибка."""
         run.return_value = fake_run("ничего\n")
         with self.assertRaises(RepositoryError):
             pip_order("c")
 
     def test_compare(self):
-        """Различия в составе и нарушения порядка находятся."""
         edges = {"A": ["B", "C"], "B": [], "C": []}
         result = compare(["B", "C", "A"], ["A", "B"], edges)
         self.assertEqual(result["only_ours"], ["C"])
@@ -45,7 +38,6 @@ class CompareTest(unittest.TestCase):
         self.assertFalse(result["same_order"])
 
     def test_report(self):
-        """Отчёт содержит оба порядка и итоги."""
         edges = {"A": ["B"], "B": []}
         result = compare(["B", "A"], ["B", "A"], edges)
         text = format_report(["B", "A"], ["B", "A"], result)
@@ -54,7 +46,6 @@ class CompareTest(unittest.TestCase):
         self.assertIn("совпадают полностью: да", text)
 
     def test_test_mode_rejected(self):
-        """В тестовом режиме сравнение невозможно."""
         path = str(ROOT / "examples" / "test_config.csv")
         self.assertEqual(main([path]), 1)
 
